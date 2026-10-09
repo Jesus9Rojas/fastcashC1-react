@@ -10,6 +10,8 @@ import yapeIcon from '../assets/img/icon/codigo-qr-icon.png';
 import tarjetaIcon from '../assets/img/icon/tarjeta-icon.png';  
 import transfIcon from '../assets/img/icon/transferencia-movil.png';
 
+const FOCO = 'outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20';
+
 const CierreCaja = () => {
     const { usuario, logout, cajaAbierta, setCajaAbierta } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -74,19 +76,29 @@ const CierreCaja = () => {
                             margin: 0; 
                             padding: 10px;
                             font-family: 'Courier New', Courier, monospace;
-                            font-size: 12px; 
-                            color: #000;
+                            font-size: 13px; 
+                            color: #000000 !important;
+                            background: #ffffff !important;
                             width: 100%;
                             box-sizing: border-box;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
                         }
                         
+                        /* FIX PARA IMPRESIÓN TÉRMICA CLARA */
+                        * {
+                            color: #000000 !important;
+                            font-weight: 900 !important; /* Fuerza grosor para quemar más la tinta */
+                            text-shadow: 0 0 1px #000000; /* Engrosa las letras un poco más */
+                        }
+
                         .text-center { text-align: center; }
                         .text-left { text-align: left; }
                         .text-right { text-align: right; }
-                        .font-bold, .font-extrabold, .font-black { font-weight: bold; }
-                        .text-[11px], .text-xs { font-size: 10px; }
-                        .text-sm { font-size: 13px; }
-                        .text-base, .text-[15px] { font-size: 15px; }
+                        
+                        .text-[11px], .text-xs { font-size: 11px; }
+                        .text-sm { font-size: 14px; }
+                        .text-base, .text-[15px] { font-size: 16px; }
                         
                         .m-0 { margin: 0; }
                         .m-1 { margin: 4px; }
@@ -109,14 +121,14 @@ const CierreCaja = () => {
                         .inline-block { display: inline-block; }
                         .block { display: block; }
                         
-                        .border-t { border-top: 1px solid #000; }
-                        .border-b { border-bottom: 1px solid #000; }
-                        .border-2 { border: 2px solid #000; }
+                        .border-t { border-top: 2px solid #000000 !important; }
+                        .border-b { border-bottom: 2px solid #000000 !important; }
+                        .border-2 { border: 2px solid #000000 !important; }
                         .border-dashed { border-style: dashed; }
                         
                         table { width: 100%; border-collapse: collapse; table-layout: fixed; }
                         th, td { padding: 4px 2px; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; }
-                        th { border-bottom: 1px dashed #000; }
+                        th { border-bottom: 2px dashed #000000 !important; }
                         .w-\\[22\\%\\] { width: 22%; }
                         .w-\\[50\\%\\] { width: 50%; }
                         .w-\\[28\\%\\] { width: 28%; text-align: right; }
@@ -129,7 +141,8 @@ const CierreCaja = () => {
                             height: auto; 
                             margin: 0 auto 8px auto; 
                             display: block; 
-                            filter: grayscale(100%) contrast(1.5); 
+                            /* Fuerza blanco y negro absoluto */
+                            filter: grayscale(100%) contrast(1000%) brightness(0%) !important; 
                         }
                     </style>
                 </head>
@@ -145,7 +158,7 @@ const CierreCaja = () => {
         setTimeout(() => {
             ventana.print();
             ventana.close();
-        }, 500);
+        }, 800); // Dar un poco más de tiempo para renderizar
     };
 
     const procesarCierre = async (tipo) => {
@@ -299,228 +312,236 @@ const CierreCaja = () => {
     const nomCajero = (usuario?.nombreCompleto || usuario?.NombreCompleto || usuario?.username || "CAJERO").toUpperCase();
 
     return (
-        <section className="block animate-fade-in w-full max-w-full pb-8 pt-4">
-            <div className="bg-[var(--color-header)] rounded-[2rem] shadow-sm border border-[var(--border-color)] flex flex-col overflow-hidden transition-colors duration-300 p-6 md:p-8">
-
-                {/* HEADER */}
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center w-full mb-8 pb-6 border-b border-[var(--border-color)] gap-6">
-                    <div>
-                        <h2 className="text-3xl font-black text-[var(--texto-principal)] tracking-tight flex items-center gap-3 mb-1">
-                            <i className="fa-solid fa-flag-checkered text-[var(--texto-principal)]"></i>
-                            Cierre de Turno
-                        </h2>
-                        <p className="text-[var(--texto-secundario)] font-medium text-[15px]">
-                            Resumen de operaciones y auditoría del día.
-                        </p>
-                    </div>
-                    <div className="bg-blue-50 text-blue-700 px-5 py-2.5 rounded-xl font-bold text-sm border border-blue-100 shadow-sm flex items-center justify-center gap-2 w-full sm:w-auto">
-                        <i className="fa-regular fa-calendar-days"></i> <span>{fechaHoy}</span>
-                    </div>
+        <section className="animate-fade-in w-full max-w-full pb-8 pt-4 flex flex-col gap-4">
+            
+            {/* ================= BARRA SUPERIOR ================= */}
+            <div className="flex flex-col sm:flex-row justify-between sm:items-end w-full gap-6">
+                <div>
+                    <h2 className="text-2xl md:text-3xl font-black text-[var(--texto-principal)] tracking-tight flex items-center gap-3">
+                        <i className="fa-solid fa-flag-checkered text-[var(--texto-principal)]"></i>
+                        Cierre de Turno
+                    </h2>
+                    <p className="text-sm text-[var(--texto-secundario)] font-medium mt-1">
+                        Resumen de operaciones y auditoría del día.
+                    </p>
                 </div>
-
-                {/* GRID STATS (RESTAURADO A SU DISEÑO VIBRANTE Y ADAPTADO A TEMAS) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-                    
-                    {/* Yape */}
-                    <div className="group relative bg-[var(--color-header)] rounded-3xl p-7 overflow-hidden transition-all duration-300 border border-[var(--border-color)] border-l-4 border-l-red-600 shadow-sm hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-56 z-10 animate-fade-in" style={{ animationDelay: '100ms' }}>
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-inner bg-gradient-to-br from-red-500 to-red-700">
-                            <img src={yapeIcon} alt="Yape" className="w-7 h-7 object-contain brightness-0 invert" />
-                        </div>
-                        <div>
-                            <span className="text-[0.85rem] text-[var(--texto-secundario)] font-bold uppercase tracking-wider block mb-1.5">Billeteras Digitales</span>
-                            <h3 className="text-3xl font-extrabold text-[var(--texto-principal)] m-0 font-mono tracking-tight">S/ <ContadorAnimado valorFinal={resumen.yape} /></h3>
-                        </div>
-                        <div className="text-sm mt-auto pt-4 font-bold text-red-600">Yape / Plin</div>
-                        {/* Marca de agua */}
-                        <div className="absolute -right-5 -bottom-5 w-28 h-28 opacity-5 group-hover:opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-500 -z-10 bg-contain bg-no-repeat bg-center grayscale" style={{ backgroundImage: `url(${yapeIcon})` }}></div>
-                    </div>
-
-                    {/* Tarjeta */}
-                    <div className="group relative bg-[var(--color-header)] rounded-3xl p-7 overflow-hidden transition-all duration-300 border border-[var(--border-color)] border-l-4 border-l-blue-500 shadow-sm hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-56 z-10 animate-fade-in" style={{ animationDelay: '200ms' }}>
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-inner bg-gradient-to-br from-blue-400 to-blue-600">
-                            <img src={tarjetaIcon} alt="Tarjeta" className="w-6 h-6 object-contain brightness-0 invert" />
-                        </div>
-                        <div>
-                            <span className="text-[0.85rem] text-[var(--texto-secundario)] font-bold uppercase tracking-wider block mb-1.5">Cobros Tarjeta</span>
-                            <h3 className="text-3xl font-extrabold text-[var(--texto-principal)] m-0 font-mono tracking-tight">S/ <ContadorAnimado valorFinal={resumen.tarjeta} /></h3>
-                        </div>
-                        <div className="text-sm mt-auto pt-4 font-bold text-blue-500">Visa / Master</div>
-                        <div className="absolute -right-5 -bottom-5 w-28 h-28 opacity-5 group-hover:opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-500 -z-10 bg-contain bg-no-repeat bg-center grayscale" style={{ backgroundImage: `url(${tarjetaIcon})` }}></div>
-                    </div>
-
-                    {/* Transferencias */}
-                    <div className="group relative bg-[var(--color-header)] rounded-3xl p-7 overflow-hidden transition-all duration-300 border border-[var(--border-color)] border-l-4 border-l-emerald-600 shadow-sm hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-56 z-10 animate-fade-in" style={{ animationDelay: '300ms' }}>
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-inner bg-gradient-to-br from-emerald-500 to-emerald-700">
-                            <img src={transfIcon} alt="Transferencia" className="w-6 h-6 object-contain brightness-0 invert" />
-                        </div>
-                        <div>
-                            <span className="text-[0.85rem] text-[var(--texto-secundario)] font-bold uppercase tracking-wider block mb-1.5">Transferencias</span>
-                            <h3 className="text-3xl font-extrabold text-[var(--texto-principal)] m-0 font-mono tracking-tight">S/ <ContadorAnimado valorFinal={resumen.transferencia} /></h3>
-                        </div>
-                        <div className="text-sm mt-auto pt-4 font-bold text-emerald-600">Bancos Directos</div>
-                        <div className="absolute -right-5 -bottom-5 w-28 h-28 opacity-5 group-hover:opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-500 -z-10 bg-contain bg-no-repeat bg-center grayscale" style={{ backgroundImage: `url(${transfIcon})` }}></div>
-                    </div>
-
-                    {/* TOTAL */}
-                    <div className="relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-7 overflow-hidden transition-all duration-300 shadow-lg hover:-translate-y-1 flex flex-col justify-between h-56 z-10 text-white animate-fade-in" style={{ animationDelay: '400ms' }}>
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-white/10 backdrop-blur-sm text-emerald-400 text-2xl">
-                            <i className="fa-solid fa-money-bill-wave"></i>
-                        </div>
-                        <div>
-                            <span className="text-[0.85rem] text-gray-400 font-bold uppercase tracking-wider block mb-1.5">Venta Total Real</span>
-                            <h1 className="text-4xl font-black text-emerald-400 m-0 font-mono tracking-tighter drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]">
-                                S/ <ContadorAnimado valorFinal={resumen.total} />
-                            </h1>
-                        </div>
-                        <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
-                    </div>
-                </div>
-
-                {/* ÁREA INFERIOR: TICKET Y BOTONES */}
-                <div className="flex flex-col lg:flex-row gap-8 items-start">
-                    
-                    {/* TICKET WRAPPER */}
-                    <div className="bg-[var(--color-fondo-app)] p-8 rounded-[2rem] border border-[var(--border-color)] flex flex-col items-center w-full lg:w-7/12 shadow-inner min-h-[450px]">
-                        <div className="text-[11px] uppercase text-[var(--texto-secundario)] mb-6 font-bold tracking-widest flex items-center gap-2">
-                            <i className="fa-regular fa-file-lines"></i> Previsualización del Ticket
-                        </div>
-
-                        {/* TICKET PAPER */}
-                        <div 
-                            ref={ticketRef} 
-                            id="ticketImpresion" 
-                            className="bg-white w-full max-w-[320px] p-6 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] font-mono text-[13px] text-black relative pb-10 transition-all duration-300 hover:-translate-y-1"
-                            style={{ 
-                                maskImage: 'radial-gradient(circle at bottom, transparent 6px, black 6.5px)', 
-                                maskSize: '20px 100%', 
-                                maskPosition: 'bottom', 
-                                maskRepeat: 'repeat-x',
-                                WebkitMaskImage: 'radial-gradient(circle at bottom, transparent 6px, black 6.5px)',
-                                WebkitMaskSize: '20px 100%',
-                                WebkitMaskPosition: 'bottom',
-                                WebkitMaskRepeat: 'repeat-x'
-                            }}
-                        >
-                            <div className="text-center">
-                                <img src={logoTicket} className="w-28 h-auto mx-auto mb-2 block grayscale contrast-150" alt="Logo" />
-                                <h3 className="m-1 text-base font-bold">ROJAS SUPER NV</h3>
-                                <p className="m-0 leading-tight">RUC: 20606916061</p>
-                                <p className="m-0 leading-tight text-[11px]">MZA-A23 LT.13 A.H MARIA REICHE</p>
-                                <div className="border-t border-dashed border-black my-3"></div>
-                                <h4 className="border-2 border-black inline-block px-3 py-1 my-2 font-extrabold text-sm">CIERRE DE TURNO</h4>
-                                
-                                <div className="text-left mt-2">
-                                    <p className="m-0.5 flex justify-between"><span>Fecha:</span> <span>{fechaHoy}</span></p>
-                                    <p className="m-0.5 flex justify-between"><span>Hora:</span> <span>{horaHoy}</span></p>
-                                    <p className="m-0.5 flex justify-between"><span>Cajero:</span> <span>{nomCajero}</span></p>
-                                </div>
-                                <div className="border-t border-dashed border-black my-3"></div>
-                            </div>
-                            
-                            <div>
-                                <div className="flex justify-between mb-1"><span>YAPE/PLIN:</span><span>S/ {resumen.yape.toFixed(2)}</span></div>
-                                <div className="flex justify-between mb-1"><span>TARJETAS:</span><span>S/ {resumen.tarjeta.toFixed(2)}</span></div>
-                                <div className="flex justify-between mb-1"><span>TRANSF:</span><span>S/ {resumen.transferencia.toFixed(2)}</span></div>
-                                <div className="flex justify-between mb-1 text-red-600 font-semibold"><span>(-) ANULADO:</span><span>S/ {resumen.anulado.toFixed(2)}</span></div>
-                                
-                                <div className="border-t border-dashed border-black my-2 mt-3"></div>
-                                <div className="flex justify-between mt-2 font-black text-[15px]"><span>TOTAL VENDIDO:</span><span>S/ {resumen.total.toFixed(2)}</span></div>
-
-                                {/* Zona de Detalles */}
-                                {mostrarDetallesTicket && (
-                                    <div className="mt-4 pb-2">
-                                        <div className="border-t border-dashed border-black mb-2"></div>
-                                        <h4 className="text-center m-0 mb-2 text-[11px] font-bold">DETALLE DE TRANSACCIONES</h4>
-                                        <table className="w-full text-[10px] text-left border-collapse font-mono leading-tight">
-                                            <thead>
-                                                <tr className="border-b border-dashed border-black">
-                                                    <th className="py-1 w-[22%]">HORA</th>
-                                                    <th className="p-1 w-[50%]">OP/REF</th>
-                                                    <th className="text-right py-1 w-[28%]">MONTO</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {detalles.length === 0 ? (
-                                                    <tr><td colSpan="3" className="text-center py-2">Sin transacciones</td></tr>
-                                                ) : (
-                                                    detalles.map((d, i) => {
-                                                        const fechaStr = d.fechaemision || d.fechaEmision || d.FechaEmision;
-                                                        const formaPago = String(d.formapago || d.formaPago || d.FormaPago || '').toUpperCase();
-                                                        const entidad = String(d.entidadbancaria || d.entidadBancaria || d.EntidadBancaria || '-').toUpperCase();
-                                                        const numOp = d.numerooperacion || d.numeroOperacion || d.NumeroOperacion || '-';
-                                                        const monto = parseFloat(d.montopagado || d.montoPagado || d.MontoPagado || 0).toFixed(2);
-                                                        
-                                                        const hr = new Date(fechaStr).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
-                                                        
-                                                        let infoOp = 'EFECTIVO';
-                                                        if (formaPago !== 'EFECTIVO') {
-                                                            let prefijo = formaPago;
-                                                            if (formaPago === 'TARJETA' && entidad !== '-') prefijo = entidad;
-                                                            else if (formaPago === 'TRANSFERENCIA') prefijo = 'TRANSF';
-                                                            else if (formaPago === 'QR' || formaPago === 'YAPE' || formaPago === 'PLIN') {
-                                                                prefijo = `QR ${entidad !== '-' ? entidad : ''}`.trim();
-                                                            }
-                                                            infoOp = `${prefijo}: ${numOp}`;
-                                                        }
-
-                                                        return (
-                                                            <tr key={i}>
-                                                                <td className="py-1 align-top">{hr}</td>
-                                                                <td className="p-1 break-all align-top">{infoOp}</td>
-                                                                <td className="py-1 text-right align-top">S/ {monto}</td>
-                                                            </tr>
-                                                        );
-                                                    })
-                                                )}
-                                            </tbody>
-                                        </table>
-                                        <div className="border-t border-dashed border-black mt-2"></div>
-                                    </div>
-                                )}
-                            </div>
-                            
-                            <div className="text-center mt-5 text-[10px] italic">
-                                <p>• Firma Conforme •</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* BOTONES DE ACCIÓN (PANEL DERECHO) */}
-                    <div className="w-full lg:w-5/12 flex flex-col gap-5 sticky top-6">
-                        <div className="bg-[var(--color-fondo-app)] rounded-[2rem] p-8 border border-[var(--border-color)] shadow-sm flex flex-col h-full">
-                            <div className="mb-6">
-                                <h3 className="font-black text-[var(--texto-principal)] text-xl mb-2 flex items-center gap-2">
-                                    <i className="fa-solid fa-power-off text-red-500"></i> Finalizar Turno
-                                </h3>
-                                <p className="text-sm text-[var(--texto-secundario)] font-medium">
-                                    Selecciona el formato de cierre que deseas imprimir y descargar. Esta acción cerrará tu sesión de forma automática.
-                                </p>
-                            </div>
-
-                            <div className="flex flex-col gap-4 mt-auto">
-                                <button 
-                                    className="w-full bg-slate-800 hover:bg-slate-900 text-white py-4 rounded-2xl font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group outline-none"
-                                    onClick={() => procesarCierre('RESUMEN')} 
-                                    disabled={procesandoCierre !== null}
-                                >
-                                    <i className={`fa-solid ${procesandoCierre === 'RESUMEN' ? 'fa-spinner fa-spin' : 'fa-print'} text-lg group-hover:scale-110 transition-transform`}></i>
-                                    <span className="tracking-wide">{procesandoCierre === 'RESUMEN' ? 'Cerrando...' : 'Cierre Resumido'}</span>
-                                </button>
-
-                                <button 
-                                    className="w-full bg-[var(--color-header)] border-2 border-[var(--border-color)] hover:bg-gray-100 text-[var(--texto-principal)] py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group outline-none"
-                                    onClick={() => procesarCierre('DETALLE')} 
-                                    disabled={procesandoCierre !== null}
-                                >
-                                    <i className={`fa-solid ${procesandoCierre === 'DETALLE' ? 'fa-spinner fa-spin' : 'fa-file-invoice-dollar'} text-lg group-hover:scale-110 transition-transform`}></i>
-                                    <span className="tracking-wide">{procesandoCierre === 'DETALLE' ? 'Procesando...' : 'Cierre Detallado'}</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
+                <div className="bg-[var(--color-header)] text-[var(--texto-principal)] px-5 py-2.5 rounded-xl font-bold text-sm border border-[var(--border-color)] shadow-sm flex items-center justify-center gap-2 w-full sm:w-auto">
+                    <i className="fa-regular fa-calendar-days text-[var(--color-primario)]"></i> <span>{fechaHoy}</span>
                 </div>
             </div>
+
+            {/* ================= GRID STATS RESTAURADO (Diseño Vibrante de las 4 Cajas) ================= */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-4 mt-2">
+                
+                {/* Yape */}
+                <div className="group relative bg-[var(--color-header)] rounded-3xl p-7 overflow-hidden transition-all duration-300 border border-[var(--border-color)] border-l-4 border-l-red-600 shadow-sm hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-56 z-10 animate-fade-in" style={{ animationDelay: '100ms' }}>
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-inner bg-gradient-to-br from-red-500 to-red-700">
+                        <img src={yapeIcon} alt="Yape" className="w-7 h-7 object-contain brightness-0 invert" />
+                    </div>
+                    <div>
+                        <span className="text-[0.85rem] text-[var(--texto-secundario)] font-bold uppercase tracking-wider block mb-1.5">Billeteras Digitales</span>
+                        <h3 className="text-3xl font-extrabold text-[var(--texto-principal)] m-0 font-mono tracking-tight">S/ <ContadorAnimado valorFinal={resumen.yape} /></h3>
+                    </div>
+                    <div className="text-sm mt-auto pt-4 font-bold text-red-600">Yape / Plin</div>
+                    {/* Marca de agua */}
+                    <div className="absolute -right-5 -bottom-5 w-28 h-28 opacity-5 group-hover:opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-500 -z-10 bg-contain bg-no-repeat bg-center grayscale" style={{ backgroundImage: `url(${yapeIcon})` }}></div>
+                </div>
+
+                {/* Tarjeta */}
+                <div className="group relative bg-[var(--color-header)] rounded-3xl p-7 overflow-hidden transition-all duration-300 border border-[var(--border-color)] border-l-4 border-l-blue-500 shadow-sm hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-56 z-10 animate-fade-in" style={{ animationDelay: '200ms' }}>
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-inner bg-gradient-to-br from-blue-400 to-blue-600">
+                        <img src={tarjetaIcon} alt="Tarjeta" className="w-6 h-6 object-contain brightness-0 invert" />
+                    </div>
+                    <div>
+                        <span className="text-[0.85rem] text-[var(--texto-secundario)] font-bold uppercase tracking-wider block mb-1.5">Cobros Tarjeta</span>
+                        <h3 className="text-3xl font-extrabold text-[var(--texto-principal)] m-0 font-mono tracking-tight">S/ <ContadorAnimado valorFinal={resumen.tarjeta} /></h3>
+                    </div>
+                    <div className="text-sm mt-auto pt-4 font-bold text-blue-500">Visa / Master</div>
+                    <div className="absolute -right-5 -bottom-5 w-28 h-28 opacity-5 group-hover:opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-500 -z-10 bg-contain bg-no-repeat bg-center grayscale" style={{ backgroundImage: `url(${tarjetaIcon})` }}></div>
+                </div>
+
+                {/* Transferencias */}
+                <div className="group relative bg-[var(--color-header)] rounded-3xl p-7 overflow-hidden transition-all duration-300 border border-[var(--border-color)] border-l-4 border-l-emerald-600 shadow-sm hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-56 z-10 animate-fade-in" style={{ animationDelay: '300ms' }}>
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-inner bg-gradient-to-br from-emerald-500 to-emerald-700">
+                        <img src={transfIcon} alt="Transferencia" className="w-6 h-6 object-contain brightness-0 invert" />
+                    </div>
+                    <div>
+                        <span className="text-[0.85rem] text-[var(--texto-secundario)] font-bold uppercase tracking-wider block mb-1.5">Transferencias</span>
+                        <h3 className="text-3xl font-extrabold text-[var(--texto-principal)] m-0 font-mono tracking-tight">S/ <ContadorAnimado valorFinal={resumen.transferencia} /></h3>
+                    </div>
+                    <div className="text-sm mt-auto pt-4 font-bold text-emerald-600">Bancos Directos</div>
+                    <div className="absolute -right-5 -bottom-5 w-28 h-28 opacity-5 group-hover:opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-500 -z-10 bg-contain bg-no-repeat bg-center grayscale" style={{ backgroundImage: `url(${transfIcon})` }}></div>
+                </div>
+
+                {/* TOTAL */}
+                <div className="relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-7 overflow-hidden transition-all duration-300 shadow-lg hover:-translate-y-1 flex flex-col justify-between h-56 z-10 text-white animate-fade-in" style={{ animationDelay: '400ms' }}>
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-white/10 backdrop-blur-sm text-emerald-400 text-2xl">
+                        <i className="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                    <div>
+                        <span className="text-[0.85rem] text-gray-400 font-bold uppercase tracking-wider block mb-1.5">Venta Total Real</span>
+                        <h1 className="text-4xl font-black text-emerald-400 m-0 font-mono tracking-tighter drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                            S/ <ContadorAnimado valorFinal={resumen.total} />
+                        </h1>
+                    </div>
+                    <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+                </div>
+            </div>
+
+            {/* ================= ÁREA INFERIOR: TICKET Y BOTONES ================= */}
+            <div className="flex flex-col lg:flex-row gap-8 items-start">
+                
+                {/* TICKET WRAPPER */}
+                <div className="bg-[var(--color-header)] p-8 rounded-[2rem] border border-[var(--border-color)] flex flex-col items-center w-full lg:w-7/12 shadow-sm min-h-[450px]">
+                    <div className="text-[11px] uppercase text-[var(--texto-secundario)] mb-6 font-bold tracking-widest flex items-center gap-2">
+                        <i className="fa-regular fa-file-lines"></i> Previsualización del Ticket
+                    </div>
+
+                    {/* TICKET PAPER */}
+                    <div 
+                        ref={ticketRef} 
+                        id="ticketImpresion" 
+                        className="bg-white w-full max-w-[320px] p-6 shadow-[0_15px_35px_rgba(0,0,0,0.15)] font-mono text-[13px] text-black relative pb-10 transition-all duration-300"
+                        style={{ 
+                            border: '1px solid #e5e7eb',
+                            maskImage: 'radial-gradient(circle at bottom, transparent 6px, black 6.5px)', 
+                            maskSize: '20px 100%', 
+                            maskPosition: 'bottom', 
+                            maskRepeat: 'repeat-x',
+                            WebkitMaskImage: 'radial-gradient(circle at bottom, transparent 6px, black 6.5px)',
+                            WebkitMaskSize: '20px 100%',
+                            WebkitMaskPosition: 'bottom',
+                            WebkitMaskRepeat: 'repeat-x'
+                        }}
+                    >
+                        {/* Se añaden estilos fijos aquí para que Html2Pdf los capture con negros intensos */}
+                        <div className="text-center font-bold text-black" style={{ color: '#000', fontWeight: '900' }}>
+                            <img src={logoTicket} className="w-28 h-auto mx-auto mb-2 block" style={{ filter: 'grayscale(100%) contrast(1000%) brightness(0%)' }} alt="Logo" />
+                            <h3 className="m-1 text-base font-black text-black">ROJAS SUPER NV</h3>
+                            <p className="m-0 leading-tight text-black font-bold">RUC: 20606916061</p>
+                            <p className="m-0 leading-tight text-[11px] text-black font-bold">MZA-A23 LT.13 A.H MARIA REICHE</p>
+                            
+                            <div className="border-t-2 border-dashed border-black my-3"></div>
+                            
+                            <h4 className="border-2 border-black inline-block px-3 py-1 my-2 font-black text-sm text-black">CIERRE DE TURNO</h4>
+                            
+                            <div className="text-left mt-2 text-black font-bold">
+                                <p className="m-0.5 flex justify-between text-black"><span>Fecha:</span> <span>{fechaHoy}</span></p>
+                                <p className="m-0.5 flex justify-between text-black"><span>Hora:</span> <span>{horaHoy}</span></p>
+                                <p className="m-0.5 flex justify-between text-black"><span>Cajero:</span> <span>{nomCajero}</span></p>
+                            </div>
+                            
+                            <div className="border-t-2 border-dashed border-black my-3"></div>
+                        </div>
+                        
+                        <div className="font-bold text-black" style={{ color: '#000', fontWeight: '900' }}>
+                            <div className="flex justify-between mb-1 text-black"><span>YAPE/PLIN:</span><span>S/ {resumen.yape.toFixed(2)}</span></div>
+                            <div className="flex justify-between mb-1 text-black"><span>TARJETAS:</span><span>S/ {resumen.tarjeta.toFixed(2)}</span></div>
+                            <div className="flex justify-between mb-1 text-black"><span>TRANSF:</span><span>S/ {resumen.transferencia.toFixed(2)}</span></div>
+                            <div className="flex justify-between mb-1 font-black text-black"><span>(-) ANULADO:</span><span>S/ {resumen.anulado.toFixed(2)}</span></div>
+                            
+                            <div className="border-t-2 border-dashed border-black my-2 mt-3"></div>
+                            
+                            <div className="flex justify-between mt-2 font-black text-[15px] text-black"><span>TOTAL VENDIDO:</span><span>S/ {resumen.total.toFixed(2)}</span></div>
+
+                            {/* Zona de Detalles */}
+                            {mostrarDetallesTicket && (
+                                <div className="mt-4 pb-2">
+                                    <div className="border-t-2 border-dashed border-black mb-2"></div>
+                                    <h4 className="text-center m-0 mb-2 text-[11px] font-black text-black">DETALLE DE TRANSACCIONES</h4>
+                                    <table className="w-full text-[10px] text-left border-collapse font-mono leading-tight text-black font-bold">
+                                        <thead>
+                                            <tr className="border-b-2 border-dashed border-black text-black">
+                                                <th className="py-1 w-[22%] text-black border-black">HORA</th>
+                                                <th className="p-1 w-[50%] text-black border-black">OP/REF</th>
+                                                <th className="text-right py-1 w-[28%] text-black border-black">MONTO</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {detalles.length === 0 ? (
+                                                <tr><td colSpan="3" className="text-center py-2 text-black">Sin transacciones</td></tr>
+                                            ) : (
+                                                detalles.map((d, i) => {
+                                                    const fechaStr = d.fechaemision || d.fechaEmision || d.FechaEmision;
+                                                    const formaPago = String(d.formapago || d.formaPago || d.FormaPago || '').toUpperCase();
+                                                    const entidad = String(d.entidadbancaria || d.entidadBancaria || d.EntidadBancaria || '-').toUpperCase();
+                                                    const numOp = d.numerooperacion || d.numeroOperacion || d.NumeroOperacion || '-';
+                                                    const monto = parseFloat(d.montopagado || d.montoPagado || d.MontoPagado || 0).toFixed(2);
+                                                    
+                                                    const hr = new Date(fechaStr).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+                                                    
+                                                    let infoOp = 'EFECTIVO';
+                                                    if (formaPago !== 'EFECTIVO') {
+                                                        let prefijo = formaPago;
+                                                        if (formaPago === 'TARJETA' && entidad !== '-') prefijo = entidad;
+                                                        else if (formaPago === 'TRANSFERENCIA') prefijo = 'TRANSF';
+                                                        else if (formaPago === 'QR' || formaPago === 'YAPE' || formaPago === 'PLIN') {
+                                                            prefijo = `QR ${entidad !== '-' ? entidad : ''}`.trim();
+                                                        }
+                                                        infoOp = `${prefijo}: ${numOp}`;
+                                                    }
+
+                                                    return (
+                                                        <tr key={i}>
+                                                            <td className="py-1 align-top text-black font-bold border-black">{hr}</td>
+                                                            <td className="p-1 break-all align-top text-black font-bold border-black">{infoOp}</td>
+                                                            <td className="py-1 text-right align-top text-black font-bold border-black">S/ {monto}</td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            )}
+                                        </tbody>
+                                    </table>
+                                    <div className="border-t-2 border-dashed border-black mt-2"></div>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="text-center mt-5 text-[10px] italic font-bold text-black" style={{ color: '#000', fontWeight: '900' }}>
+                            <p>• Firma Conforme •</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* BOTONES DE ACCIÓN (PANEL DERECHO) */}
+                <div className="w-full lg:w-5/12 flex flex-col gap-4 sticky top-6">
+                    <div className="bg-[var(--color-header)] rounded-[2rem] p-6 md:p-8 border border-[var(--border-color)] shadow-sm flex flex-col h-full">
+                        <div className="mb-6">
+                            <div className="w-12 h-12 bg-red-500/10 text-red-500 rounded-xl grid place-items-center mb-4">
+                                <i className="fa-solid fa-power-off text-xl"></i>
+                            </div>
+                            <h3 className="font-black text-[var(--texto-principal)] text-xl mb-2">
+                                Finalizar Turno
+                            </h3>
+                            <p className="text-sm text-[var(--texto-secundario)] font-medium leading-relaxed">
+                                Selecciona el formato de cierre que deseas imprimir y descargar. Esta acción <b className="text-[var(--texto-principal)]">cerrará tu sesión</b> de forma automática.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col gap-3 mt-auto">
+                            <button 
+                                className={`w-full bg-[var(--color-fondo-app)] border-2 border-[var(--border-color)] hover:border-blue-500/30 text-[var(--texto-principal)] py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group ${FOCO}`}
+                                onClick={() => procesarCierre('RESUMEN')} 
+                                disabled={procesandoCierre !== null}
+                            >
+                                <i className={`fa-solid ${procesandoCierre === 'RESUMEN' ? 'fa-spinner fa-spin text-blue-500' : 'fa-print text-[var(--texto-secundario)]'} text-lg group-hover:scale-110 transition-transform`}></i>
+                                <span>{procesandoCierre === 'RESUMEN' ? 'Cerrando...' : 'Cierre Resumido'}</span>
+                            </button>
+
+                            <button 
+                                className={`w-full bg-red-600 hover:bg-red-700 text-white shadow-md hover:shadow-lg py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group ${FOCO}`}
+                                onClick={() => procesarCierre('DETALLE')} 
+                                disabled={procesandoCierre !== null}
+                            >
+                                <i className={`fa-solid ${procesandoCierre === 'DETALLE' ? 'fa-spinner fa-spin' : 'fa-file-invoice-dollar'} text-lg group-hover:scale-110 transition-transform`}></i>
+                                <span>{procesandoCierre === 'DETALLE' ? 'Procesando...' : 'Cierre Detallado'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
             <style>
                 {`
                     /* FIX CRÍTICO: Previene el error de "oklch" de html2canvas (incompatibilidad con Tailwind v4) */
